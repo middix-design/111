@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>공유 권한 테스트</title>
+<style>
+  body{font-family:system-ui,sans-serif;padding:20px;background:#fff8f2;color:#3b3330;max-width:480px;margin:0 auto}
+  h1{font-size:18px}
+  button{width:100%;min-height:52px;margin:8px 0;border:1px solid #e8d8cc;border-radius:16px;background:#fff;font-size:16px}
+  #out{margin-top:12px;font-size:14px;line-height:1.7;background:#fff;border-radius:12px;padding:12px;white-space:pre-wrap}
+  .env{font-size:12px;color:#8a7d75;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>공유 권한 구분 테스트 (독립 페이지)</h1>
+<div class="env" id="env"></div>
+<button id="bt">① 텍스트 공유</button>
+<button id="bf">② txt 파일 공유</button>
+<button id="bz">③ 작은 ZIP 파일 공유</button>
+<div id="out">각 버튼을 한 번씩 누르세요.</div>
+<script>
+  // Each handler checks canShare and calls share synchronously inside the tap.
+  var out=document.getElementById('out');
+  document.getElementById('env').textContent=
+    '주소: '+location.protocol+' · 보안 연결: '+window.isSecureContext+' · share: '+(typeof navigator.share)+' · canShare: '+(typeof navigator.canShare)+' · 사용자 동작: '+((navigator.userActivation&&navigator.userActivation.isActive)?'유효':'없음');
+  function probe(label,payload){
+    var lines=[label];
+    var can;
+    try{can=(typeof navigator.canShare==='function')?navigator.canShare(payload):'canShare 없음'}catch(e){can='오류 '+e.name+': '+e.message}
+    lines.push('canShare: '+(can===true?'true':can===false?'false':String(can)));
+    if(can!==true){lines.push('결과: 공유창 호출하지 않음');out.textContent=lines.join('\n');return}
+    var p;
+    try{p=navigator.share(payload)}catch(e){lines.push('share 호출 오류: '+e.name+' - '+e.message);out.textContent=lines.join('\n');return}
+    lines.push('결과: 공유창 대기 중…');out.textContent=lines.join('\n');
+    p.then(function(){lines.push('결과: 공유 완료 (저장 여부는 선택한 앱에서 확인)');out.textContent=lines.join('\n')},
+           function(e){lines.push('결과: '+(e.name==='AbortError'?'사용자 취소 (AbortError)':'오류 '+e.name+' - '+e.message));out.textContent=lines.join('\n')});
+  }
+  document.getElementById('bt').onclick=function(){probe('① 텍스트',{text:'육아 기록 공유 테스트',title:'공유 테스트'})};
+  document.getElementById('bf').onclick=function(){
+    var f=new File(['육아 기록 공유 테스트'],'share_test.txt',{type:'text/plain'});
+    probe('② txt 파일',{files:[f],title:'공유 테스트'});
+  };
+  document.getElementById('bz').onclick=function(){
+    var z=new Uint8Array([80,75,5,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]);
+    var f=new File([z],'share_test.zip',{type:'application/zip'});
+    probe('③ 작은 ZIP',{files:[f],title:'공유 테스트'});
+  };
+</script>
+</body>
+</html>
