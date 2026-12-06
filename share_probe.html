@@ -21,6 +21,8 @@
 <button id="bz1">④ ZIP (application/octet-stream)</button>
 <button id="bz2">⑤ ZIP (application/x-zip-compressed)</button>
 <button id="bz3">⑥ ZIP (MIME 비움)</button>
+<button id="bj">⑦ JSON 파일 공유</button>
+<button id="bb">⑧ 임의 바이너리(.bin) 공유</button>
 <div id="out">각 버튼을 한 번씩 누르세요.</div>
 <script>
   // Each handler checks canShare and calls share synchronously inside the tap.
@@ -49,6 +51,15 @@
     var f=type===null?new File([z],'share_test.zip'):new File([z],'share_test.zip',{type:type});
     probe(label,{files:[f],title:'공유 테스트'});
   }
+  document.getElementById('bj').onclick=function(){
+    var f=new File(['{"test":"육아 기록 공유 테스트"}'],'share_test.json',{type:'application/json'});
+    probe('⑦ JSON 파일',{files:[f],title:'공유 테스트'});
+  };
+  document.getElementById('bb').onclick=function(){
+    var b=new Uint8Array([1,2,3,4,5,6,7,8]);
+    var f=new File([b],'share_test.bin',{type:'application/octet-stream'});
+    probe('⑧ 바이너리 .bin',{files:[f],title:'공유 테스트'});
+  };
   document.getElementById('bz1').onclick=function(){zipProbe('④ ZIP octet-stream','application/octet-stream')};
   document.getElementById('bz2').onclick=function(){zipProbe('⑤ ZIP x-zip-compressed','application/x-zip-compressed')};
   document.getElementById('bz3').onclick=function(){zipProbe('⑥ ZIP MIME 비움',null)};
